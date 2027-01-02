@@ -4,7 +4,7 @@ import { t } from "../../i18n/i18n";
 import { useWorkspace } from "../../workspace/workspace";
 import { handOver } from "../use-note-document";
 import { errorText } from "../../i18n/error-text";
-import { moveImageSizes } from "../images/use-note-images";
+import { moveImageSizes } from "../images/sizes-of-notes";
 import { keepNoteKey } from "../note-key";
 
 export interface NoteTitle {

@@ -131,7 +131,7 @@ const WRITTEN_IMAGE = /!\[[^\]\n]*\]\(\s*(<[^>\n]*>|[^\s)]+)/g;
  * load. Images from the web are left out unless the user allows them.
  */
 export async function measureImagesOf(
-  host: ImageHost,
+  host: Pick<ImageHost, "load" | "sizes">,
   text: string,
 ): Promise<void> {
   const sizes = host.sizes;
@@ -158,7 +158,7 @@ export async function measureImagesOf(
 
 /** Loads the image at `target` to learn its size; `null` if none. */
 async function measureImage(
-  host: ImageHost,
+  host: Pick<ImageHost, "load">,
   target: string,
 ): Promise<SeenImage | null> {
   const url = isWebImage(target)

@@ -4,7 +4,10 @@ import { t } from "../../i18n/i18n";
 import { imageEndingOf, imageTypeOf } from "../../image/image-file";
 import { opensInTab } from "../../media/media-file";
 import { measureImagesOf } from "./image-sizes";
-import { type ImageHost, type ImageSizes, type ShownImage } from "./image-host";
+import { type ImageHost, type ShownImage } from "./image-host";
+import { ImageUrls } from "./image-urls";
+import { sizesOf } from "./sizes-of-notes";
+import { IMAGES_WAIT, isPrepared, preparedImages } from "../prepare-note";
 import { errorText } from "../../i18n/error-text";
 import { nameOf } from "../../../lib/paths";
 
@@ -23,42 +26,6 @@ export interface NoteImages {
   closeShown(): void;
 }
 
-/** How long a note waits for the sizes of its images to open, at most. */
-const IMAGES_WAIT = 200;
-
-/**
- * The sizes of the images of each note, kept while the vault is open: a
- * note opened again draws its images at their size at once, and the
- * editor knows the height of those out of sight, so the scroll bar does
- * not grow as they load.
- */
-const sizesByVault = new WeakMap<Vault, Map<NotePath, ImageSizes>>();
-
-function sizesOf(vault: Vault, path: NotePath): ImageSizes {
-  let notes = sizesByVault.get(vault);
-  if (notes === undefined) {
-    notes = new Map();
-    sizesByVault.set(vault, notes);
-  }
-  let sizes = notes.get(path);
-  if (sizes === undefined) {
-    sizes = new Map();
-    notes.set(path, sizes);
-  }
-  return sizes;
-}
-
-/** Keeps the sizes of the images of a note renamed from `from` to `to`. */
-export function moveImageSizes(
-  vault: Vault,
-  from: NotePath,
-  to: NotePath,
-): void {
-  const sizes = sizesOf(vault, from);
-  sizesByVault.get(vault)?.delete(from);
-  sizesByVault.get(vault)?.set(to, sizes);
-}
-
 /**
  * The images of one note: reads the ones it shows from the vault, and
  * saves the ones pasted or dropped into it as attachments.
@@ -74,17 +41,12 @@ export function useNoteImages(
 
   // Image bytes are handed to the browser as object URLs, one per file,
   // kept for as long as the note is open, also once it is renamed: the
-  // editor stays and shows them.
-  const urls = useRef(new Map<string, Promise<string | null>>());
-  useEffect(() => {
-    const cache = urls.current;
-    return () => {
-      for (const url of cache.values()) {
-        void url.then((value) => value !== null && URL.revokeObjectURL(value));
-      }
-      cache.clear();
-    };
-  }, [vault]);
+  // editor stays and shows them. Those loaded before it opened are taken
+  // over (`prepareNote`).
+  const [urls] = useState(
+    () => preparedImages(vault, path) ?? new ImageUrls(vault),
+  );
+  useEffect(() => urls.use(), [urls]);
 
   const host = useMemo<ImageHost>(() => {
     /** Runs a save; resolves with the Markdown that shows the file. */
@@ -101,21 +63,7 @@ export function useNoteImages(
     }
 
     return {
-      async load(target) {
-        const file = await vault.attachments.find(path, target);
-        if (file === null) return null;
-        const type = imageTypeOf(file);
-        if (type === null) return null;
-        let url = urls.current.get(file);
-        if (url === undefined) {
-          url = vault.attachments.read(file).then(
-            (bytes) => URL.createObjectURL(new Blob([bytes.slice()], { type })),
-            () => null,
-          );
-          urls.current.set(file, url);
-        }
-        return url;
-      },
+      load: (target) => urls.load(path, target),
 
       save: (image) =>
         saved(async () => {
@@ -132,12 +80,12 @@ export function useNoteImages(
 
       sizes: sizesOf(vault, path),
     };
-  }, [vault, path]);
+  }, [vault, path, urls]);
 
   // The note opens once the images in sight have their size, so they
   // take their place at once; not later than `IMAGES_WAIT`. Shown from
-  // then on, whatever its name becomes.
-  const [ready, setReady] = useState(false);
+  // then on, whatever its name becomes. Prepared, they were waited for.
+  const [ready, setReady] = useState(() => isPrepared(vault, path));
   const firstText = useRef(text);
   firstText.current ??= text;
   const hasText = text !== null;

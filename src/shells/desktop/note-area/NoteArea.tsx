@@ -4,11 +4,13 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { useSteadyPanes } from "../../../features/editor/use-steady-panes";
 import { noteKey } from "../../../features/editor/note-key";
 import { NoteEditor } from "../../../features/editor/NoteEditor";
 import { FileView } from "../../../features/media/FileView";
@@ -201,7 +203,23 @@ export function NoteArea({
   useEffect(() => {
     if (graph.open) leaveHome();
   }, [graph.open]);
-  const split = panes.length > 1;
+  // What is drawn of them: a note that comes takes the place of the one
+  // there once it can be drawn whole.
+  const { layout, activePaneId, activeTabId } = workspace;
+  const noPanes = panes.length === 0;
+  const livePanes = workspace.panes;
+  const shown = useSteadyPanes(
+    vault,
+    useMemo(
+      () =>
+        noPanes || layout === null
+          ? null
+          : { layout, panes: livePanes, activePaneId, activeTabId },
+      [noPanes, layout, livePanes, activePaneId, activeTabId],
+    ),
+  );
+  const split = shown !== null && shown.panes.length > 1;
+  const shownTab = shown?.activeTabId ?? null;
 
   /** The toolbar and the sidebar, at the left below the top row. */
   const strip = useRef<HTMLDivElement>(null);
@@ -261,8 +279,8 @@ export function NoteArea({
   );
 
   const renderPane = (pane: PaneInfo) => {
-    const index = workspace.panes.findIndex((p) => p.id === pane.id);
-    const active = pane.id === workspace.activePaneId;
+    const index = shown?.panes.findIndex((p) => p.id === pane.id) ?? 0;
+    const active = pane.id === shown?.activePaneId;
     const file = fileTypeOf(pane.path);
     const history = (
       <HistoryButtons
@@ -312,9 +330,9 @@ export function NoteArea({
               // The menu of the note closes its pane, or its tab when it
               // is alone in it, and takes it out to a tab of its own.
               onCloseTab={
-                split || workspace.activeTabId === null
+                split || shownTab === null
                   ? undefined
-                  : () => workspace.closeTab(workspace.activeTabId as number)
+                  : () => workspace.closeTab(shownTab)
               }
               onClosePane={
                 split ? () => workspace.closePane(pane.id) : undefined
@@ -331,10 +349,10 @@ export function NoteArea({
             />
           </div>
         )}
-        {workspace.activeTabId !== null && (
+        {shownTab !== null && (
           <PaneDropZone
             pane={pane.id}
-            tab={workspace.activeTabId}
+            tab={shownTab}
             onDrop={dropOnPane(pane.id)}
           />
         )}
@@ -383,13 +401,13 @@ export function NoteArea({
               />
             </Suspense>
           </section>
-        ) : panes.length === 0 || workspace.layout === null ? (
+        ) : shown === null ? (
           <div className="min-w-0 flex-1">
             <Watermark label={t("shell.noNoteOpen")} />
           </div>
         ) : (
           <SplitLayout
-            layout={workspace.layout}
+            layout={shown.layout}
             renderPane={renderPane}
             onResize={workspace.resizeSplit}
           />
