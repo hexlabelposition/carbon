@@ -116,7 +116,8 @@ export const inlineTitlePreference = preference<boolean>(
 
 /**
  * Whether lines run down both sides of the column of the note, the whole
- * height of the note (`NoteEditor`). On until turned off, from the menu
+ * height of the note (`NoteEditor`), and one below its name when that is
+ * shown above the text (`NoteTitleField`). On until turned off, from the menu
  * of the right button in a note.
  */
 export const noteBordersPreference = preference<boolean>(

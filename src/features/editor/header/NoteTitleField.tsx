@@ -1,5 +1,7 @@
 import { useRef } from "react";
 import { useT } from "../../i18n/i18n";
+import { cx } from "../../../ui/cx";
+import { noteBordersPreference } from "../../settings/note-style";
 import { useNameField } from "./use-name-field";
 import type { NoteTitle } from "./use-note-title";
 
@@ -20,19 +22,26 @@ export function NoteTitleField({
   const ref = useRef<HTMLTextAreaElement>(null);
   const field = useNameField(title, ref);
   const { text } = field;
+  const borders = noteBordersPreference.use();
 
   // w-full: in the column around it, a block with auto margins would
   // shrink to its text and move to the middle. The width and padding are
   // those of the text below, so both start at one edge. A line across
   // the column sets the name off from the text, from one side of the
   // column to the other, so it meets the lines down its sides (the note
-  // borders); it goes with the name when the name is not shown. The line
+  // borders), and is turned off with them: unseen then, so the text keeps
+  // its place. It goes with the name when the name is not shown. The line
   // is as far below the name as the bar is above it, and as a "# Heading"
   // that starts the text is below the line (with the 12px at the top of
   // the text): about 26px to the letters. In pixels, as the padding of the
   // text is: the units of the classes are smaller here (13px a rem).
   return (
-    <div className="cb-note-column mx-auto mb-[10px] box-border w-full max-w-(--cb-note-width) border-b border-line px-[32px] py-[18px]">
+    <div
+      className={cx(
+        "cb-note-column mx-auto mb-[10px] box-border w-full max-w-(--cb-note-width) border-b px-[32px] py-[18px]",
+        borders ? "border-line" : "border-transparent",
+      )}
+    >
       {/* As tall as its lines, whatever changes them: the text, the width,
           the size of the note text or the zoom. A copy of the text, unseen,
           takes the height in the same cell of a grid, and the field fills
