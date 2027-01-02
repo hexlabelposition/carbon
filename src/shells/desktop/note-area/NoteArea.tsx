@@ -128,8 +128,8 @@ export function NoteArea({
     if (graph.open && graphFor.path !== path && !closed) closeGraph();
   }
   const openFromGraph = useCallback(
-    (note: string, newTab: boolean) => {
-      open(note, { target: newTab ? "newTab" : "here" });
+    (note: string, newTab: boolean, at?: number) => {
+      open(note, { target: newTab ? "newTab" : "here", at });
       closeGraph();
     },
     [open, closeGraph],

@@ -13,6 +13,7 @@ import {
 } from "./entries";
 import { parentOf, resolveInVault, resolveNewInVault } from "./path";
 import { VaultError } from "../errors";
+import { takeCursor } from "./templates";
 import { CONFIG_FILE, readVaultConfig, writeVaultConfig } from "./config";
 import {
   DEFAULT_NEW_NOTE_LOCATION,
@@ -45,12 +46,17 @@ export class Notes {
   constructor(
     private readonly context: VaultContext,
     private readonly links: LinkRewriter,
+    /** The text of the template of new notes (`Templates.newNoteText`). */
+    private readonly templateText: (
+      path: NotePath,
+    ) => Promise<string | undefined>,
   ) {}
 
   /**
    * Sets the text a new note starts with, by its path, such as its name
    * as a heading: for every note `create` makes without a text, also one
-   * a link creates. Empty until set.
+   * a link creates. Empty until set. The template of new notes, when there
+   * is one, goes in its place.
    */
   setNewNoteText(make: (path: NotePath) => string): void {
     this.newNoteText = make;
@@ -113,11 +119,6 @@ export class Notes {
   }
 
   /**
-   * Creates a new note, with its folders if they are missing. Rejects if
-   * something already exists at `path`. Without `content` it starts with
-   * the text `setNewNoteText` gives.
-   */
-  /**
    * Where a new note goes when no folder is chosen for it, as
    * `.carbon/config.json` says: read each time, so a change made by hand
    * or on another device counts at once.
@@ -157,14 +158,31 @@ export class Notes {
     return placeNewNote(name, await this.newNoteFolder(current));
   }
 
-  async create(path: NotePath, content?: string): Promise<void> {
-    content ??= this.newNoteText(path);
+  /**
+   * Creates a new note, with its folders if they are missing. Rejects if
+   * something already exists at `path`. Without `content` it starts from
+   * the template of new notes, or else with the text `setNewNoteText`
+   * gives. Resolves with where the cursor goes: the `{{cursor}}` of that
+   * template, `undefined` without one.
+   */
+  async create(path: NotePath, content?: string): Promise<number | undefined> {
     const { root, fs, own } = this.context;
     const target = resolveNewInVault(root, path);
     await expectFree(this.context, path);
+    let cursor: number | undefined;
+    if (content === undefined) {
+      const template = await this.templateText(path);
+      if (template === undefined) content = this.newNoteText(path);
+      else {
+        const taken = takeCursor(template);
+        content = taken.text;
+        cursor = taken.cursor ?? undefined;
+      }
+    }
     await makeFolders(this.context, parentOf(target));
     await fs.writeTextAtomic(target, content);
     await own.wrote(target);
+    return cursor;
   }
 
   /**

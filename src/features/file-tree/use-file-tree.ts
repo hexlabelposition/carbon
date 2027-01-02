@@ -456,10 +456,10 @@ export function useFileTree(
       const isNote = current.what === "note";
       const path = joinPath(current.parent, isNote ? withMd(name) : name);
       void run(async () => {
-        if (isNote) await vault.notes.create(path);
-        else await vault.folders.create(path);
+        const at = isNote ? await vault.notes.create(path) : undefined;
+        if (!isNote) await vault.folders.create(path);
         selectOnly(path);
-        if (isNote) active.open(path);
+        if (isNote) active.open(path, { at });
       });
       return;
     }

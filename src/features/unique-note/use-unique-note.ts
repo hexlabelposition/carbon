@@ -30,8 +30,9 @@ export function useUniqueNote(vault: Vault): void {
     for (let n = 0; n < TRIES; n++) {
       const name = uniqueNoteName(now, n);
       const path = folder === "" ? name : `${folder}/${name}`;
+      let at: number | undefined;
       try {
-        await vault.notes.create(path);
+        at = await vault.notes.create(path);
       } catch (reason) {
         // Made in this minute already: the next number.
         if (reason instanceof VaultError && reason.code === "alreadyExists") {
@@ -39,7 +40,7 @@ export function useUniqueNote(vault: Vault): void {
         }
         throw reason;
       }
-      open(path);
+      open(path, { at });
       return;
     }
   }, [vault, open, current]);

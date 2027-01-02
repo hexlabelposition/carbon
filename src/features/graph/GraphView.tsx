@@ -10,8 +10,11 @@ interface GraphViewProps {
   vault: Vault;
   /** The note of the active pane, drawn apart from the others. */
   current: NotePath | null;
-  /** Opens a note: in a new tab with Ctrl or Cmd held. */
-  onOpen(path: NotePath, newTab: boolean): void;
+  /**
+   * Opens a note: in a new tab with Ctrl or Cmd held, at the offset `at`
+   * of its text when given.
+   */
+  onOpen(path: NotePath, newTab: boolean, at?: number): void;
   onClose(): void;
 }
 
@@ -42,7 +45,7 @@ export function GraphView({ vault, current, onOpen, onClose }: GraphViewProps) {
         .catch(() => path)
         .then((placed) =>
           vault.notes.create(placed).then(
-            () => onOpen(placed, newTab),
+            (at) => onOpen(placed, newTab, at),
             // Made meanwhile, by another program or a link: open it all
             // the same.
             () => onOpen(placed, newTab),

@@ -250,7 +250,9 @@ export class Vault {
       write: rewrite,
     });
     const context = { root, fs, trash, systemTrash, bookmarks, own, history };
-    this.notes = new Notes(context, rewriter);
+    this.notes = new Notes(context, rewriter, (path) =>
+      this.templates.newNoteText(path, new Date()),
+    );
     this.folders = new Folders(context, rewriter);
     this.attachments = new Attachments(context);
     this.templates = new Templates(context, this.notes);

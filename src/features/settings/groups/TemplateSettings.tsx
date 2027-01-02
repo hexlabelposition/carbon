@@ -1,4 +1,5 @@
 import { DEFAULT_TEMPLATE_SETTINGS } from "@carbon/core";
+import { isWithin } from "../../../lib/paths";
 import { useT } from "../../i18n/i18n";
 import { useVaultSession } from "../../vault/vault-session";
 import { SettingSuggestText } from "../../../ui/controls";
@@ -12,8 +13,8 @@ const TIME_FORMATS = ["HH:mm", "HH:mm:ss", "h:mm A"];
 
 /**
  * The settings of the module of templates: the folder they are kept in,
- * whose notes are offered as the template of the daily notes, and the
- * formats their `{{date}}` and `{{time}}` are written by. A setting
+ * whose notes are offered as the template of new notes and of the daily
+ * ones, the template every new note starts from, and the formats their `{{date}}` and `{{time}}` are written by. A setting
  * of the open vault, which travels with it, as in `.carbon/config.json`.
  * A group of its own while the module is on.
  */
@@ -26,11 +27,14 @@ export function TemplateSettings() {
     (v, value) => v.templates.setSettings(value),
     "the settings of templates",
   );
-  const { folders } = useVaultTree(vault);
+  const { folders, notes } = useVaultTree(vault);
   if (vault === null) {
     return <p className="px-1 text-faint">{t("modules.noVault")}</p>;
   }
   if (settings === null) return null;
+  const templates = notes
+    .filter((path) => isWithin(path, settings.folder))
+    .map((path) => path.replace(/\.md$/i, ""));
   return (
     <Rows>
       <Row label={t("templates.folder")}>
@@ -42,6 +46,15 @@ export function TemplateSettings() {
           pinned={["/"]}
           placeholder="/"
           onChange={(folder) => set({ ...settings, folder })}
+        />
+      </Row>
+      <Row label={t("templates.newNotes")} hint={t("templates.newNotes.hint")}>
+        <SettingSuggestText
+          label={t("templates.newNotes")}
+          value={settings.newNote}
+          suggestions={templates}
+          placeholder={t("settings.dailyNotes.noTemplate")}
+          onChange={(newNote) => set({ ...settings, newNote })}
         />
       </Row>
       <FormatSetting

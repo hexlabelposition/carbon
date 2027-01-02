@@ -16,6 +16,7 @@ import {
 import { currentLanguage, t } from "../i18n/i18n";
 import { useAppSettings } from "../settings/app-settings";
 import { newNoteText } from "../settings/note-style";
+import { templatesEnabledPreference } from "../templates/template-options";
 import {
   VaultSessionContext,
   type VaultError,
@@ -58,6 +59,7 @@ export function VaultProvider({
   const replace = useCallback((next: Vault | null, isSandbox = false) => {
     // A new note starts as the settings say, read when it is made.
     next?.notes.setNewNoteText(newNoteText);
+    next?.templates.setForNewNotes(templatesEnabledPreference.get);
     current.current?.close();
     current.current = next;
     setVault(next);

@@ -155,7 +155,7 @@ export function useNoteLinks(vault: Vault, path: NotePath): NoteLinks {
             // At the heading or block the link names, if the note has it.
             const fragment = link.fragment ?? null;
             if (followed.created || fragment === null) {
-              open(followed.path, options);
+              open(followed.path, { ...options, at: followed.cursor });
               return;
             }
             vault.notes.read(followed.path).then(

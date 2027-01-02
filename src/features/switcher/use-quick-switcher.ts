@@ -170,8 +170,8 @@ export function useQuickSwitcher(vault: Vault): QuickSwitcher {
     (newTab: boolean) => {
       if (newNote === null) return;
       vault.notes.create(newNote).then(
-        () => {
-          open(newNote, { target: newTab ? "newTab" : "here" });
+        (at) => {
+          open(newNote, { target: newTab ? "newTab" : "here", at });
           close();
         },
         (reason: unknown) => setError(errorText(reason)),

@@ -800,6 +800,8 @@ export const en = {
   "templates.insertDate": "Templates: Insert current date",
   "templates.insertTime": "Templates: Insert current time",
   "templates.newNote": "Templates: New note from template",
+  "templates.newNotes": "Template for new notes",
+  "templates.newNotes.hint": "Every new note starts from it",
   "templates.noMatch": "No matching templates",
   "templates.none":
     "No templates in {folder}: the folder is set in the settings of Templates",

@@ -83,8 +83,9 @@ export class DailyNotes {
   /**
    * The daily note of the day `day`, made if it is not there yet: with
    * the text of the template, its fields filled in (`Templates.render`), or
-   * as any new note starts without one. A template that cannot be read is
-   * left out, as the template at all with `template: false` (the module of
+   * as any new note starts without one, from the template of new notes
+   * too, its `{{date}}` the day. A template that cannot be read is left
+   * out, as the template at all with `template: false` (the module of
    * templates turned off). Its `{{cursor}}` is taken out, the place given
    * as `cursor`. Rejects if the note cannot be made.
    */
@@ -124,12 +125,14 @@ export class DailyNotes {
     path: NotePath,
     day: Date,
   ): Promise<string | undefined> {
-    if (settings.template.trim() === "") return undefined;
-    try {
-      return await this.templates.render(settings.template, path, day);
-    } catch {
-      return undefined;
+    if (settings.template.trim() !== "") {
+      try {
+        return await this.templates.render(settings.template, path, day);
+      } catch {
+        // As any new note starts, below.
+      }
     }
+    return this.templates.newNoteText(path, day);
   }
 }
 

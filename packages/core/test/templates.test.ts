@@ -60,12 +60,14 @@ describe("vault.templates", () => {
       folder: "",
       dateFormat: "DD.MM.YYYY",
       timeFormat: "h:mm A",
+      newNote: "T/New",
     });
     await vault.templates.setFolder("Templates");
     expect(await vault.templates.settings()).toEqual({
       folder: "Templates",
       dateFormat: "DD.MM.YYYY",
       timeFormat: "h:mm A",
+      newNote: "T/New",
     });
     vault.close();
   });
@@ -114,6 +116,74 @@ describe("vault.templates.createNote", () => {
       await vault.templates.createNote("T/Task", "", "Untitled", AT),
     ).toEqual({ path: "Untitled.md", cursor: null });
     expect(await vault.notes.read("Untitled.md")).toBe("2026-12-03");
+    vault.close();
+  });
+});
+
+describe("the template of new notes", () => {
+  async function open(newNote: string, folder = "T") {
+    const platform = createMemoryPlatform({
+      "/v/T/New.md": "---\ntags: [new]\n---\n\n{{title}}: {{cursor}}!\n",
+      "/v/.carbon/config.json": JSON.stringify({
+        templates: { folder, newNote },
+      }),
+    });
+    const vault = await Vault.open("/v", platform);
+    vault.notes.setNewNoteText(() => "start");
+    return vault;
+  }
+  const filled = (title: string) => `---\ntags: [new]\n---\n\n${title}: !\n`;
+
+  test("a new note starts from it, the cursor at {{cursor}}", async () => {
+    const vault = await open("T/New");
+    const cursor = await vault.notes.create("a/Plan.md");
+    const text = await vault.notes.read("a/Plan.md");
+    expect(text).toBe(filled("Plan"));
+    expect(cursor).toBe(text.indexOf("!"));
+    vault.close();
+  });
+
+  test("a note a link makes starts from it too", async () => {
+    const vault = await open("T/New.md");
+    const followed = await vault.links.follow("T/New.md", {
+      kind: "wiki",
+      target: "Idea",
+    });
+    const text = await vault.notes.read("Idea.md");
+    expect(text).toBe(filled("Idea"));
+    expect(followed?.cursor).toBe(text.indexOf("!"));
+    vault.close();
+  });
+
+  test("not a note made with a text, even an empty one", async () => {
+    const vault = await open("T/New");
+    await vault.notes.create("A.md", "");
+    expect(await vault.notes.read("A.md")).toBe("");
+    vault.close();
+  });
+
+  test("not a new template, unless the root is their folder", async () => {
+    const vault = await open("T/New");
+    await vault.notes.create("T/Other.md");
+    expect(await vault.notes.read("T/Other.md")).toBe("start");
+    vault.close();
+    const root = await open("T/New", "");
+    await root.notes.create("Other.md");
+    expect(await root.notes.read("Other.md")).toBe(filled("Other"));
+    root.close();
+  });
+
+  test("none, one that is not there or the module off: as without it", async () => {
+    for (const newNote of ["", "T/Missing"]) {
+      const vault = await open(newNote);
+      expect(await vault.notes.create("A.md")).toBeUndefined();
+      expect(await vault.notes.read("A.md")).toBe("start");
+      vault.close();
+    }
+    const vault = await open("T/New");
+    vault.templates.setForNewNotes(() => false);
+    await vault.notes.create("A.md");
+    expect(await vault.notes.read("A.md")).toBe("start");
     vault.close();
   });
 });

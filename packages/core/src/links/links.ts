@@ -24,8 +24,8 @@ export interface LinksContext {
   index(): Promise<IndexStore>;
   /** The index once it also holds every change so far. */
   caughtUp(): Promise<IndexStore>;
-  /** `Notes.create`: a new, empty note, with its folders. */
-  createNote(path: NotePath): Promise<void>;
+  /** `Notes.create`: a new note, with its folders. */
+  createNote(path: NotePath): Promise<number | undefined>;
   /**
    * `Notes.newNotePath`: where a new note by a name alone goes, made from
    * the note `current`.
@@ -56,6 +56,8 @@ export interface FollowedLink {
   path: NotePath;
   /** True if the note did not exist and was created for the link. */
   created: boolean;
+  /** Where the cursor goes in a note just made (`Notes.create`). */
+  cursor?: number;
 }
 
 /**
@@ -177,7 +179,7 @@ export class Links {
 
   /**
    * The note to open for a link written in the note at `source`: the one
-   * it points to, or a new, empty note where the link would find it by
+   * it points to, or a new note where the link would find it by
    * path (`linkPath`). A wiki link by name, `[[Idea]]`, gets its note
    * where new notes go (`Notes.newNotePath`): found by its name there too. `null` if no note can be made for it: a link above the
    * vault root, or to a file that is not a note, as `[[file.pdf]]`
@@ -198,15 +200,16 @@ export class Links {
     const path = byName
       ? await this.context.newNotePath(written, source)
       : written;
+    let cursor: number | undefined;
     try {
-      await this.context.createNote(path);
+      cursor = await this.context.createNote(path);
     } catch (error) {
       // Someone else made it in the meantime: that one is the note.
       const made = await this.resolve(source, link);
       if (made !== null) return { path: made, created: false };
       throw error;
     }
-    return { path, created: true };
+    return { path, created: true, cursor };
   }
 
   /**

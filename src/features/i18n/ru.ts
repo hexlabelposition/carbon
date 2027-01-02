@@ -844,6 +844,8 @@ export const ru: Record<keyof typeof en, Message> = {
   "templates.insertDate": "Шаблоны: Вставить текущую дату",
   "templates.insertTime": "Шаблоны: Вставить текущее время",
   "templates.newNote": "Шаблоны: Новая заметка из шаблона",
+  "templates.newNotes": "Шаблон новых заметок",
+  "templates.newNotes.hint": "С него начинается каждая новая заметка",
   "templates.noMatch": "Нет подходящих шаблонов",
   "templates.none":
     "В {folder} нет шаблонов: папка задаётся в настройках модуля «Шаблоны»",

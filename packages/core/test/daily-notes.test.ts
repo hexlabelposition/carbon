@@ -124,6 +124,7 @@ describe("vault.dailyNotes", () => {
       folder: "Templates",
       dateFormat: "D.M.YYYY",
       timeFormat: "h:mm A",
+      newNote: "",
     });
     await vault.dailyNotes.setSettings({
       folder: "",
@@ -148,6 +149,21 @@ describe("vault.dailyNotes", () => {
       cursor: 6,
     });
     expect(await vault.notes.read("2026-12-03.md")).toBe("# Day\n\n");
+    vault.close();
+  });
+
+  test("without its own, from the template of new notes, of its day", async () => {
+    const { vault } = await openVault({ "T/New.md": "{{date}} {{cursor}}" });
+    await vault.templates.setSettings({
+      ...(await vault.templates.settings()),
+      newNote: "T/New",
+    });
+    expect(await vault.dailyNotes.open(DAY)).toEqual({
+      path: "2026-12-03.md",
+      created: true,
+      cursor: 11,
+    });
+    expect(await vault.notes.read("2026-12-03.md")).toBe("2026-12-03 ");
     vault.close();
   });
 

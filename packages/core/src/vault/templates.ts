@@ -10,18 +10,21 @@ import { normalizePath } from "./path";
 /**
  * The settings of the templates, a setting of the vault: the folder they
  * are kept in, from the root ("" for the root itself), and the formats
- * `{{date}}` and `{{time}}` are written by (`formatDate`).
+ * `{{date}}` and `{{time}}` are written by (`formatDate`); and the
+ * template every new note starts from, a path of the vault ("" for none).
  */
 export interface TemplateSettings {
   folder: string;
   dateFormat: string;
   timeFormat: string;
+  newNote: string;
 }
 
 export const DEFAULT_TEMPLATE_SETTINGS: TemplateSettings = {
   folder: "",
   dateFormat: "YYYY-MM-DD",
   timeFormat: "HH:mm",
+  newNote: "",
 };
 
 /** The key of the settings in `.carbon/config.json`. */
@@ -32,6 +35,9 @@ const CONFIG_KEY = "templates";
  * folder of their own, a setting of the vault (ARCHITECTURE.md, 4.1).
  */
 export class Templates {
+  /** Whether new notes start from their template: `setForNewNotes`. */
+  private forNewNotes: () => boolean = () => true;
+
   constructor(
     private readonly context: Pick<VaultContext, "root" | "fs" | "own">,
     private readonly notes: Pick<Notes, "read" | "create">,
@@ -74,6 +80,34 @@ export class Templates {
     const file = /\.md$/i.test(name) ? name : `${name}.md`;
     const text = await this.notes.read(normalizePath(file) ?? file);
     return fillTemplate(text, note, date, await this.settings());
+  }
+
+  /**
+   * Sets when new notes start from their template (`newNoteText`), asked
+   * as each is made: not while the module of templates is off. Always
+   * until set.
+   */
+  setForNewNotes(when: () => boolean): void {
+    this.forNewNotes = when;
+  }
+
+  /**
+   * The text a new note at `path` made at `date` starts with by the
+   * template of new notes, its `{{cursor}}` still in it (`takeCursor`).
+   * `undefined` without one, or if it cannot be read: the note is then
+   * made as without it. Nor for a note made in the folder of templates, a
+   * new template: its fields would be filled in.
+   */
+  async newNoteText(path: NotePath, date: Date): Promise<string | undefined> {
+    if (!this.forNewNotes()) return undefined;
+    const { newNote, folder } = await this.settings();
+    if (newNote.trim() === "") return undefined;
+    if (folder !== "" && path.startsWith(`${folder}/`)) return undefined;
+    try {
+      return await this.render(newNote, path, date);
+    } catch {
+      return undefined;
+    }
   }
 
   /**
@@ -206,5 +240,6 @@ function parseTemplateSettings(value: unknown): TemplateSettings {
     folder: typeof folder === "string" ? (normalizePath(folder) ?? "") : "",
     dateFormat: format("dateFormat"),
     timeFormat: format("timeFormat"),
+    newNote: typeof stored.newNote === "string" ? stored.newNote : "",
   };
 }
