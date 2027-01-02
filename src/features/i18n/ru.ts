@@ -575,6 +575,8 @@ export const ru: Record<keyof typeof en, Message> = {
   "settings.resetText":
     "Язык, тема, шрифты, вид заметок, редактор и горячие клавиши вернутся к значениям по умолчанию. Хранилища и заметки останутся как есть.",
   "settings.resetTo": "Сбросить до {value}",
+  "settings.search": "Найти настройку",
+  "settings.searchEmpty": "Настройки не найдены",
   "settings.shortcuts": "Сочетания клавиш",
   "settings.shortcuts.app": "Приложение",
   "settings.shortcuts.conflict":

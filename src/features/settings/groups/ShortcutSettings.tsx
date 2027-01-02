@@ -18,6 +18,7 @@ import {
 } from "../../shortcuts/shortcuts";
 import { templatesEnabledPreference } from "../../templates/template-options";
 import { homeEnabledPreference } from "../../home/home-options";
+import { useSearchingSettings } from "../settings-search";
 import { Row, Rows, ResetButton } from "./SettingsRows";
 
 /**
@@ -33,6 +34,9 @@ export function ShortcutSettings() {
   const [notice, setNotice] = useState<string | null>(null);
   const changed = useAnyChanged();
   const conflicts = useConflicts();
+  // Among the results of a search only the shortcuts found are shown, with
+  // what is said of their keys.
+  const searching = useSearchingSettings();
   const templates = templatesEnabledPreference.use();
   // The keys of the start page not while its module is off.
   const home = homeEnabledPreference.use();
@@ -84,7 +88,9 @@ export function ShortcutSettings() {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-muted">{t("settings.shortcuts.hint")}</p>
+      {!searching && (
+        <p className="text-muted">{t("settings.shortcuts.hint")}</p>
+      )}
       {sections.map((section) => (
         <Rows key={section} title={t(`settings.shortcuts.${section}`)}>
           {SHORTCUTS.filter(
@@ -119,17 +125,19 @@ export function ShortcutSettings() {
           {notice ??
             (conflicts.size > 0 ? t("settings.shortcuts.conflict") : null)}
         </p>
-        <button
-          type="button"
-          disabled={!changed}
-          className="h-7 shrink-0 rounded-md border border-line-strong bg-panel px-2.5 outline-none hover:bg-raise focus-visible:ring-1 focus-visible:ring-line-strong disabled:text-faint disabled:hover:bg-panel"
-          onClick={() => {
-            resetAllBindings();
-            setNotice(null);
-          }}
-        >
-          {t("settings.shortcuts.resetAll")}
-        </button>
+        {!searching && (
+          <button
+            type="button"
+            disabled={!changed}
+            className="h-7 shrink-0 rounded-md border border-line-strong bg-panel px-2.5 outline-none hover:bg-raise focus-visible:ring-1 focus-visible:ring-line-strong disabled:text-faint disabled:hover:bg-panel"
+            onClick={() => {
+              resetAllBindings();
+              setNotice(null);
+            }}
+          >
+            {t("settings.shortcuts.resetAll")}
+          </button>
+        )}
       </div>
     </div>
   );

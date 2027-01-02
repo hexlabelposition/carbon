@@ -30,6 +30,7 @@ import {
   type IconComponent,
 } from "../../../ui/icons";
 import { Rows } from "./SettingsRows";
+import { useSettingFound } from "../settings-search";
 import type { SettingsGroup } from "./settings-groups";
 
 /**
@@ -188,8 +189,10 @@ function Module({
 }) {
   const t = useT();
   const settingsLabel = t("modules.settings", { name });
+  const found = useSettingFound(name, about);
+  if (!found) return null;
   return (
-    <div className="flex min-h-14 items-center gap-3 px-4 py-2.5">
+    <div data-setting className="flex min-h-14 items-center gap-3 px-4 py-2.5">
       <ModuleIcon className="size-5 shrink-0 text-muted" />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-2">

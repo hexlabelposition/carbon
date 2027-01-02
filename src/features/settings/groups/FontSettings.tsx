@@ -14,6 +14,7 @@ import {
 } from "../fonts";
 import { FontPicker } from "../FontPicker";
 import { NOTE_FONTS, noteFontPreference } from "../note-style";
+import { useSearchingSettings } from "../settings-search";
 import { Row, Rows } from "./SettingsRows";
 
 /**
@@ -33,8 +34,10 @@ export function FontSettings({
   const ligatures = codeLigaturesPreference.use();
   // Listed as the group opens: it takes a moment, and only once a run.
   const system = useSystemFonts(listFonts);
-  // Loaded ahead, so a quick scroll of a list finds them ready.
-  useWarmFonts(system);
+  // Loaded ahead, so a quick scroll of a list finds them ready. Not for a
+  // search, which draws every group: the typing would wait for the fonts.
+  const searching = useSearchingSettings();
+  useWarmFonts(searching ? null : system);
   /** The installed choices, and the one chosen even if it is gone since. */
   const choices = (fonts: readonly FontChoice[], chosen: string) => {
     const available = availableFonts(fonts);

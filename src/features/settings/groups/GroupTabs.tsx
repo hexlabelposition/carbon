@@ -18,7 +18,8 @@ export function GroupTabs({
   onShow,
   currentRef,
 }: {
-  current: SettingsGroup;
+  /** The group shown; none while the settings are searched. */
+  current: SettingsGroup | null;
   onShow: (group: SettingsGroup) => void;
   /** Given the tab of the group shown. */
   currentRef?: Ref<HTMLButtonElement>;

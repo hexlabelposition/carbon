@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useCommands } from "../commands/commands";
 import { useLanguage, useT } from "../i18n/i18n";
 import { AppDialog } from "../../ui/dialog/AppDialog";
@@ -26,6 +26,8 @@ import { SpellingSettings } from "./groups/SpellingSettings";
 import { DailyNoteSettings } from "./groups/DailyNoteSettings";
 import { ShortcutSettings } from "./groups/ShortcutSettings";
 import { useHelp } from "./groups/use-help";
+import { SettingsSearchContext, searchWords } from "./settings-search";
+import { SettingsSearchField } from "./SettingsSearchField";
 
 /** Opens the settings dialog; another dialog open closes. */
 function openSettings(): void {
@@ -103,8 +105,20 @@ export function Settings({
     !modules.some((g) => g.group === chosen)
       ? "modules"
       : chosen;
-  /** The tab of the group shown, which takes the focus as it opens. */
+  const [query, setQuery] = useState("");
+  // The next time the dialog opens, it opens with no search.
+  if (!open && query !== "") setQuery("");
+  const words = useMemo(() => searchWords(query), [query]);
+  const searching = words.length > 0;
+  /** Takes the focus as the dialog opens: what is typed is searched. */
+  const searchField = useRef<HTMLInputElement>(null);
+  /** The tab of the group shown, where the arrows go from the search. */
   const groupTab = useRef<HTMLButtonElement>(null);
+
+  function showGroup(next: SettingsGroup) {
+    setGroup(next);
+    setQuery("");
+  }
 
   // The language of the page: hyphenation follows it.
   useEffect(() => {
@@ -138,13 +152,28 @@ export function Settings({
     ),
   );
 
+  const content: Record<SettingsGroup, () => ReactNode> = {
+    general: () => <GeneralSettings help={help} />,
+    appearance: () => <AppearanceSettings listFonts={listFonts} />,
+    editor: () => <EditorSettings />,
+    modules: () => <ModuleSettings onShow={showGroup} />,
+    history: () => <HistorySettings />,
+    dailyNotes: () => <DailyNoteSettings />,
+    templates: () => <TemplateSettings />,
+    formatter: () => <FormatterSettings />,
+    spelling: () => <SpellingSettings />,
+    shortcuts: () => <ShortcutSettings />,
+  };
+  // A search looks through every group there is a tab for.
+  const shown = [...GROUPS, ...modules].filter(
+    (g) => searching || g.group === group,
+  );
+
   return (
     <AppDialog
       open={open}
       onClose={() => setOpen(false)}
-      // The group shown, not the first control: the arrows then go through
-      // the groups.
-      initialFocus={groupTab}
+      initialFocus={searchField}
       // Centered by its margins, not moved back by half its size: a move of
       // half an odd size lands between pixels, and the text in it is drawn
       // blurred. Sizes in pixels, not as the classes of the scale: the root
@@ -158,7 +187,17 @@ export function Settings({
         {/* A share of the dialog, so it grows and shrinks with it; a name
             that has not the room is cut short (`TruncatedText`). */}
         <nav className="flex w-[27%] max-w-[260px] min-w-[180px] shrink-0 flex-col border-r border-line bg-panel p-2">
-          <GroupTabs current={group} onShow={setGroup} currentRef={groupTab} />
+          <SettingsSearchField
+            ref={searchField}
+            query={query}
+            onQuery={setQuery}
+            onLeave={() => groupTab.current?.focus()}
+          />
+          <GroupTabs
+            current={searching ? null : group}
+            onShow={showGroup}
+            currentRef={groupTab}
+          />
           <p className="mt-auto px-2.5 pb-1 text-small text-faint">
             {t("settings.version", { version: __CARBON_VERSION__ })}
           </p>
@@ -169,28 +208,33 @@ export function Settings({
           className="flex-1"
           role="tabpanel"
           id="settings-panel"
-          aria-labelledby={`settings-tab-${group}`}
+          aria-label={searching ? t("settings.search") : undefined}
+          aria-labelledby={searching ? undefined : `settings-tab-${group}`}
         >
           {/* A readable column, as the text of a note: 600px wide at most. */}
-          <div className="mx-auto flex max-w-[600px] flex-col gap-6 px-8 pt-6 pb-8">
-            <h2 className="text-h2 font-semibold">
-              {t(
-                [...GROUPS, ...MODULE_GROUPS].find((g) => g.group === group)
-                  ?.label ?? "settings.general",
-              )}
-            </h2>
-            {group === "general" && <GeneralSettings help={help} />}
-            {group === "appearance" && (
-              <AppearanceSettings listFonts={listFonts} />
+          <div className="group/settings mx-auto flex max-w-[600px] flex-col gap-6 px-8 pt-6 pb-8">
+            {shown.map(({ group: id, label }) => (
+              <SettingsSearchContext
+                key={id}
+                value={{ words, under: [t(label)] }}
+              >
+                {/* A group with nothing found in it is not shown: its
+                    settings know if they are (`data-setting`). */}
+                <section
+                  className={`flex flex-col gap-6 ${
+                    searching ? "not-has-[[data-setting]]:hidden" : ""
+                  }`}
+                >
+                  <h2 className="text-h2 font-semibold">{t(label)}</h2>
+                  {content[id]()}
+                </section>
+              </SettingsSearchContext>
+            ))}
+            {searching && (
+              <p className="text-muted group-has-[[data-setting]]/settings:hidden">
+                {t("settings.searchEmpty")}
+              </p>
             )}
-            {group === "editor" && <EditorSettings />}
-            {group === "modules" && <ModuleSettings onShow={setGroup} />}
-            {group === "history" && <HistorySettings />}
-            {group === "dailyNotes" && <DailyNoteSettings />}
-            {group === "templates" && <TemplateSettings />}
-            {group === "formatter" && <FormatterSettings />}
-            {group === "spelling" && <SpellingSettings />}
-            {group === "shortcuts" && <ShortcutSettings />}
           </div>
         </ScrollArea>
       </div>

@@ -561,6 +561,8 @@ export const en = {
   "settings.resetText":
     "The language, theme, fonts, note look, editor and shortcuts go back to their defaults. Vaults and notes stay as they are.",
   "settings.resetTo": "Reset to {value}",
+  "settings.search": "Search settings",
+  "settings.searchEmpty": "No settings found",
   "settings.shortcuts": "Shortcuts",
   "settings.shortcuts.app": "App",
   "settings.shortcuts.conflict": "Keys in red are set for more than one action",

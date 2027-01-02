@@ -8,7 +8,7 @@ import {
   spellLanguagesPreference,
   useOwnWords,
 } from "../../spelling/spelling-options";
-import { Row, Rows } from "./SettingsRows";
+import { Row, RowBlock, Rows } from "./SettingsRows";
 
 const LANGUAGE_NAMES: Record<SpellLanguage, MessageKey> = {
   en: "spelling.english",
@@ -45,30 +45,32 @@ export function SpellingSettings() {
         ))}
       </Rows>
       <Rows title={t("spelling.ownWords")}>
-        {words.length === 0 ? (
-          <p className="px-4 py-3 text-small text-faint">
-            {t("spelling.noWords")}
-          </p>
-        ) : (
-          <ul className="flex flex-wrap gap-1.5 px-4 py-3">
-            {words.map((word) => (
-              <li
-                key={word}
-                className="flex items-center gap-1 rounded-sm bg-raise py-0.5 pr-0.5 pl-2"
-              >
-                {word}
-                <button
-                  type="button"
-                  aria-label={t("spelling.remove", { word })}
-                  className="flex size-5 items-center justify-center rounded-sm text-muted hover:bg-selected hover:text-fg"
-                  onClick={() => ownWords.remove(word)}
+        <RowBlock text={words.join("\n")}>
+          {words.length === 0 ? (
+            <p className="px-4 py-3 text-small text-faint">
+              {t("spelling.noWords")}
+            </p>
+          ) : (
+            <ul className="flex flex-wrap gap-1.5 px-4 py-3">
+              {words.map((word) => (
+                <li
+                  key={word}
+                  className="flex items-center gap-1 rounded-sm bg-raise py-0.5 pr-0.5 pl-2"
                 >
-                  <CloseIcon className="size-3.5" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+                  {word}
+                  <button
+                    type="button"
+                    aria-label={t("spelling.remove", { word })}
+                    className="flex size-5 items-center justify-center rounded-sm text-muted hover:bg-selected hover:text-fg"
+                    onClick={() => ownWords.remove(word)}
+                  >
+                    <CloseIcon className="size-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </RowBlock>
       </Rows>
     </>
   );
