@@ -300,6 +300,7 @@ vault.notes.create(path) / rename(from, to) / remove(path)
 vault.folders.create(path) / rename(from, to) / remove(path)
 vault.attachments.read(path) / save(name, bytes) / import(source) / find(note, target)
 
+vault.composer.extract(source, text, target, { create }) / merge(from, into)
 vault.links.backlinks(path) / outgoing(path) / unresolved() / suggest(prefix)
 vault.links.unlinked(path) / linkMention(source, at, target) / aliases()
 vault.search.query(text, { sort, limit, isStale }) / locate(path, text) / titles(text)
@@ -323,6 +324,8 @@ vault.on('history', ...)        // the versions of a note changed
 
 - Types are ordinary shared TypeScript types. No code generation.
 - All methods are async and never block the UI thread for long.
+
+- `vault.composer` (`vault/composer.ts`) takes notes apart and puts them together. `extract` puts a part of a note in a new note or at the end of another and gives the link to write in its place, which the editor does. `merge` puts a whole note at the end of another, merges its properties as a template's (`mergeProperties`), points the links to it at the other (`LinkRewriter.prepareMerge`) and only then moves it to the trash. The app offers both in the menus of a note and the palette (`features/composer/`), the note picked from the list of the quick switcher (`NoteListDialog`, `useNoteSearch`).
 
 ## 7. Tauri usage
 

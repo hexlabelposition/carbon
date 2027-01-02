@@ -32,6 +32,8 @@ interface EditorContextMenuProps extends PaneActions {
    * the heading as its name, or the heading the name.
    */
   title?: NoteName;
+  /** Moves the selected text to another note: offered when given. */
+  onExtract?: () => void;
   /** The editor, which the right button opens the menu over. */
   children: ReactNode;
 }
@@ -49,10 +51,11 @@ export function EditorContextMenu({
   readOnly,
   notePath,
   title,
+  onExtract,
   children,
   ...pane
 }: EditorContextMenuProps) {
-  const menu = useEditorMenu({ view, readOnly, notePath, title });
+  const menu = useEditorMenu({ view, readOnly, notePath, title, onExtract });
 
   return (
     <ContextMenu.Root
@@ -93,7 +96,11 @@ export function EditorContextMenu({
           <TableItems menu={menu} readOnly={readOnly} notePath={notePath} />
           <CodeItems menu={menu} />
         </SpecialItems>
-        <EditItems menu={menu} readOnly={readOnly} />
+        <EditItems
+          menu={menu}
+          readOnly={readOnly}
+          canExtract={onExtract !== undefined}
+        />
         <MenuSeparator />
         <NoteLookItems notePath={notePath} />
         <PaneItems {...pane} />

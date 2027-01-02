@@ -96,6 +96,8 @@ interface MarkdownEditorProps {
    * heading if the settings say so (`headingNameSync`).
    */
   title?: NoteName;
+  /** Moves the selected text to another note: in the menu, when given. */
+  onExtract?: () => void;
 }
 
 /** The name of a note, for its first heading to follow or be followed. */
@@ -132,6 +134,7 @@ export function MarkdownEditor({
   onClosePane,
   onMoveToNewTab,
   title,
+  onExtract,
 }: MarkdownEditorProps) {
   const t = useT();
   const host = useRef<HTMLDivElement>(null);
@@ -395,6 +398,7 @@ export function MarkdownEditor({
       onClosePane={onClosePane}
       onMoveToNewTab={onMoveToNewTab}
       title={title}
+      onExtract={onExtract}
     >
       <div ref={host} className="flex flex-1 flex-col" />
     </EditorContextMenu>

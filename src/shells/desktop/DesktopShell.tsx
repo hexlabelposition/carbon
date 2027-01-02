@@ -67,6 +67,7 @@ import {
   QuickSwitcherHost,
   SearchHost,
   TabSwitcherHost,
+  NotePickerHost,
   TemplatePickerHost,
 } from "./DialogHosts";
 
@@ -434,6 +435,7 @@ export function DesktopShell({
             <QuickSwitcherHost vault={vault} />
             <TabSwitcherHost vault={vault} />
             <LayoutsHost vault={vault} panels={panelsAccess} />
+            <NotePickerHost vault={vault} />
             <TemplatePickerHost vault={vault} />
             <SearchHost vault={vault} />
             <StartupHost vault={vault} />

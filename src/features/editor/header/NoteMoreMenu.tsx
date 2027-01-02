@@ -3,6 +3,7 @@ import { useT } from "../../i18n/i18n";
 import { barButton } from "../../../ui/button-styles";
 import {
   ExportIcon,
+  MergeIcon,
   MoreIcon,
   TrashIcon,
   VersionsIcon,
@@ -20,14 +21,16 @@ import { Tooltip } from "../../../ui/Tooltip";
 /**
  * "More" at the right end of the bar above a note: three dots, one above
  * another, and a menu of what can be done with the note besides: its
- * history of versions (while that module is on), "Export to PDF" and at
- * the end, apart, "Move to trash".
+ * history of versions (while that module is on), "Export to PDF",
+ * merging it with another (`useNoteComposer`) and at the end, apart, "Move to trash".
  */
 export function NoteMoreMenu({
   onExportPdf,
+  onMerge,
   onDelete,
 }: {
   onExportPdf: () => void;
+  onMerge: () => void;
   onDelete: () => void;
 }) {
   const t = useT();
@@ -61,6 +64,9 @@ export function NoteMoreMenu({
         )}
         <MenuItem onClick={onExportPdf}>
           <MenuItemBody icon={ExportIcon}>{t("editor.exportPdf")}</MenuItemBody>
+        </MenuItem>
+        <MenuItem onClick={onMerge}>
+          <MenuItemBody icon={MergeIcon}>{t("composer.merge")}</MenuItemBody>
         </MenuItem>
         <MenuSeparator />
         <MenuItem className="text-danger" onClick={onDelete}>

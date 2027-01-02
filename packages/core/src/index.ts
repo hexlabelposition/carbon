@@ -52,6 +52,7 @@ export {
 export { insertTemplate } from "./vault/template-insert";
 export type { TemplateInsert } from "./vault/template-insert";
 export type { Templates, TemplateSettings } from "./vault/templates";
+export type { Composer, NoteMerge } from "./vault/composer";
 export { Autosave } from "./vault/autosave";
 export type { AutosaveOptions, SaveState } from "./vault/autosave";
 export type { Notes } from "./vault/notes";

@@ -86,7 +86,7 @@ export function insertTemplate(
  * The note with `properties` merged into its frontmatter, as
  * `insertTemplate` says; `null` if its frontmatter does not parse.
  */
-function mergeProperties(
+export function mergeProperties(
   note: string,
   properties: Record<string, unknown>,
 ): string | null {
@@ -124,7 +124,7 @@ function sameItem(key: string, a: unknown, b: unknown): boolean {
 }
 
 /** A YAML mapping; `null` for YAML that does not parse or is no mapping. */
-function readYaml(yaml: string): Record<string, unknown> | null {
+export function readYaml(yaml: string): Record<string, unknown> | null {
   if (yaml.trim() === "") return {};
   const doc = parseDocument(yaml, { uniqueKeys: false });
   if (doc.errors.length > 0) return null;

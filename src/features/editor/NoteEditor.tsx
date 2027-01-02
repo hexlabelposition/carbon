@@ -45,6 +45,7 @@ import { useTemplateCommands } from "../templates/use-template-commands";
 import { NoteHeader } from "./header/NoteHeader";
 import { SaveIndicator } from "./stats/SaveIndicator";
 import { ErrorBanner } from "../../ui/ErrorBanner";
+import { useNoteComposer } from "../composer/use-note-composer";
 import { useDeleteNote } from "./header/use-delete-note";
 import { useVersionPreview } from "../history/history-preview";
 import { VersionView } from "../history/VersionView";
@@ -150,6 +151,7 @@ export function NoteEditor({
   );
   useFormatCommands(getView, active, readingMode);
   useTemplateCommands(vault, path, getView, active, readingMode);
+  const composer = useNoteComposer(vault, path, getView, active, readingMode);
   const scroll = useRef<HTMLDivElement>(null);
   const shown = useRef(false);
   const ready = note.status === "ready" && images.ready;
@@ -197,6 +199,7 @@ export function NoteEditor({
         onModeChange={onModeChange}
         formatNote={formatNote}
         onExportPdf={exportPdf.run}
+        onMerge={composer.merge}
         onDelete={deleteNote.run}
         onDragPane={onDragPane}
         dimmed={dimmed}
@@ -217,6 +220,12 @@ export function NoteEditor({
         <ErrorBanner
           message={t("editor.deleteFailed", { reason: deleteNote.error })}
           onDismiss={deleteNote.dismissError}
+        />
+      )}
+      {composer.error !== null && (
+        <ErrorBanner
+          message={composer.error}
+          onDismiss={composer.dismissError}
         />
       )}
       {/* The title above the text tells it itself, when it is shown. */}
@@ -296,6 +305,7 @@ export function NoteEditor({
             onClosePane={onClosePane}
             onMoveToNewTab={onMoveToNewTab}
             title={noteName}
+            onExtract={composer.extract}
             onView={(view) => {
               editorView.current = view;
             }}

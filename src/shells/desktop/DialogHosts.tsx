@@ -11,6 +11,8 @@ import { TabSwitcher } from "../../features/workspace/TabSwitcher";
 import { useTabSwitcher } from "../../features/workspace/use-tab-switcher";
 import { useSearch } from "../../features/search/use-search";
 import { QuickSwitcher } from "../../features/switcher/QuickSwitcher";
+import { NotePicker } from "../../features/composer/NotePicker";
+import { useNotePicker } from "../../features/composer/use-note-picker";
 import { TemplatePicker } from "../../features/templates/TemplatePicker";
 import { useTemplatePicker } from "../../features/templates/use-template-picker";
 import { useQuickSwitcher } from "../../features/switcher/use-quick-switcher";
@@ -52,6 +54,12 @@ export function LayoutsHost({
 }) {
   const layouts = useLayouts(vault, panels);
   return layouts.isOpen ? <LayoutsDialog layouts={layouts} /> : null;
+}
+
+/** The list of notes to move text to, shown while it is open. */
+export function NotePickerHost({ vault }: { vault: Vault }) {
+  const picker = useNotePicker(vault);
+  return picker.isOpen ? <NotePicker picker={picker} /> : null;
 }
 
 /** The list of templates, shown while it is open ("Insert template"). */

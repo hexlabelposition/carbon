@@ -7,6 +7,7 @@ export type DialogId =
   | "switcher"
   | "tabs"
   | "templates"
+  | "notePicker"
   | "layouts"
   | "settings"
   | "notifications"

@@ -115,11 +115,13 @@ export function useEditorMenu({
   readOnly,
   notePath,
   title,
+  onExtract,
 }: {
   view: () => EditorView | null;
   readOnly: boolean;
   notePath?: string;
   title?: NoteName;
+  onExtract?: () => void;
 }) {
   const clipboard = useClipboard();
   const [target, setTarget] = useState<MenuTarget>(NOWHERE);
@@ -130,7 +132,8 @@ export function useEditorMenu({
     emoji: boolean;
     link: "note" | "web" | null;
     rename: string | null;
-  }>({ emoji: false, link: null, rename: null });
+    extract: boolean;
+  }>({ emoji: false, link: null, rename: null, extract: false });
 
   function onContextMenuCapture(event: MouseEvent<HTMLDivElement>) {
     const editor = view();
@@ -231,8 +234,13 @@ export function useEditorMenu({
       releaseDrawnTable();
       return;
     }
-    const { emoji, link, rename } = pending.current;
-    pending.current = { emoji: false, link: null, rename: null };
+    const { emoji, link, rename, extract } = pending.current;
+    pending.current = {
+      emoji: false,
+      link: null,
+      rename: null,
+      extract: false,
+    };
     setTimeout(() => {
       // After base-ui gave the focus back, to a table maybe.
       releaseDrawnTable();
@@ -243,6 +251,7 @@ export function useEditorMenu({
       if (link !== null) addLink(editor, link);
       // With the focus back: the editor of the new path takes it.
       if (rename !== null) title?.rename(rename);
+      if (extract) onExtract?.();
     }, 0);
   }
 
@@ -406,6 +415,10 @@ export function useEditorMenu({
     /** Puts a link in once the menu is shut. */
     laterLink: (kind: "note" | "web") => {
       pending.current.link = kind;
+    },
+    /** Moves the selected text to another note once the menu is shut. */
+    laterExtract: () => {
+      pending.current.extract = true;
     },
     /** Renames the note once the menu is shut. */
     laterRename: (name: string) => {

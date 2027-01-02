@@ -91,3 +91,15 @@ export const AddWordIcon = createIcon(
     <path d="M12 11v4M10 13h4" />
   </>,
 );
+
+/** Lines of text with an arrow out of them: a part moved elsewhere. */
+export const ExtractIcon = createIcon(
+  "ExtractIcon",
+  <path d="M2.25 3.5h11.5M2.25 12.5h11.5M2.25 8h3M8 8h5.75M11.5 5.75 13.75 8l-2.25 2.25" />,
+);
+
+/** Two lines that run into one, with an arrow at its end. */
+export const MergeIcon = createIcon(
+  "MergeIcon",
+  <path d="M2.25 3.5h2.25L8 8h5.75M2.25 12.5h2.25L8 8M11.5 5.75 13.75 8l-2.25 2.25" />,
+);

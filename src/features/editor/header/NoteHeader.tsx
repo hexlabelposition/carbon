@@ -40,6 +40,7 @@ export function NoteHeader({
   onModeChange,
   formatNote,
   onExportPdf,
+  onMerge,
   onDelete,
   onDragPane,
   dimmed = false,
@@ -54,6 +55,8 @@ export function NoteHeader({
   /** Prints the note or saves it as PDF, from the menu of more. */
   onExportPdf: () => void;
   /** Moves the note to the trash, from the menu of more. */
+  /** Merges the note into another: from its menu. */
+  onMerge: () => void;
   onDelete: () => void;
   /**
    * The pane can be dragged by its bar, by the room its buttons and name
@@ -132,7 +135,11 @@ export function NoteHeader({
         )}
         {shows("mode") && <NoteModeMenu mode={mode} onChange={onModeChange} />}
         {/* Always there, at the right end: what else the note offers. */}
-        <NoteMoreMenu onExportPdf={onExportPdf} onDelete={onDelete} />
+        <NoteMoreMenu
+          onExportPdf={onExportPdf}
+          onMerge={onMerge}
+          onDelete={onDelete}
+        />
       </ContextMenu.Trigger>
       <BarPartsMenu
         parts={

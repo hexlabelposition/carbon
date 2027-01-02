@@ -30,6 +30,22 @@ export interface Rewrite {
   apply(): Promise<LinkUpdate>;
 }
 
+/** A merge of two notes prepared: their texts, and the other links. */
+export interface MergeRewrite {
+  /** The note that goes: its text, its links as they are in the other. */
+  from: PreparedText;
+  /** The note that stays, its links to the one that goes now to itself. */
+  into: PreparedText;
+  /** Writes the links in the other notes. */
+  apply(): Promise<LinkUpdate>;
+}
+
+interface PreparedText {
+  text: string;
+  /** The `contentHash` of the note as it is on disk. */
+  hash: string;
+}
+
 interface Edit extends TextRange {
   text: string;
 }
@@ -78,7 +94,7 @@ export class LinkRewriter {
       before: new NoteFinder(paths),
       after: new NoteFinder(paths.map(newPath)),
     };
-    const plans: { path: NotePath; text: string; edits: Edit[] }[] = [];
+    const plans: Plan[] = [];
     const failed: NotePath[] = [];
     for (const source of sources) {
       const text = await this.host.read(source).catch(() => null);
@@ -90,26 +106,106 @@ export class LinkRewriter {
       if (edits.length > 0) plans.push({ path: source, text, edits });
     }
 
-    return {
-      apply: async () => {
-        const update: LinkUpdate = { updated: [], failed };
-        for (const { path, text, edits } of plans) {
-          const target = newPath(path);
-          try {
-            await this.host.write(
-              target,
-              applyEdits(text, edits),
-              contentHash(text),
-            );
-            update.updated.push(target);
-          } catch {
-            update.failed.push(target);
-          }
-        }
-        return update;
-      },
-    };
+    return { apply: () => this.write(plans, failed, newPath) };
   }
+
+  /**
+   * Finds what goes with the note at `from` merged into the one at `into`:
+   * links in any note that resolve to `from` get the path of `into`, and
+   * Markdown links in its text get addresses relative to the folder of
+   * `into`. Rejects if either note cannot be read.
+   */
+  async prepareMerge(from: NotePath, into: NotePath): Promise<MergeRewrite> {
+    const store = await this.host.index();
+    const paths = new Set([...(await store.stamps()).keys(), from, into]);
+    const newPath = (path: NotePath) => (path === from ? into : path);
+    const vault: MovedVault = {
+      newPath,
+      before: new NoteFinder(paths),
+      after: new NoteFinder([...paths].filter((path) => path !== from)),
+    };
+    const prepare = async (path: NotePath): Promise<PreparedText> => {
+      const text = await this.host.read(path);
+      return {
+        text: applyEdits(text, editsFor(path, text, vault)),
+        hash: contentHash(text),
+      };
+    };
+    const own = { from: await prepare(from), into: await prepare(into) };
+
+    const plans: Plan[] = [];
+    const failed: NotePath[] = [];
+    for (const source of await store.linkSources([from])) {
+      if (source === from || source === into) continue;
+      const text = await this.host.read(source).catch(() => null);
+      if (text === null) {
+        failed.push(source);
+        continue;
+      }
+      const edits = editsFor(source, text, vault);
+      if (edits.length > 0) plans.push({ path: source, text, edits });
+    }
+    return { ...own, apply: () => this.write(plans, failed, newPath) };
+  }
+
+  /**
+   * `text`, a part of the note at `source`, as it is written in the note
+   * at `target`: its Markdown links relative to that folder.
+   */
+  async carry(
+    source: NotePath,
+    target: NotePath,
+    text: string,
+  ): Promise<string> {
+    const finder = new NoteFinder(await this.paths());
+    const vault = {
+      newPath: (path: NotePath) => path,
+      before: finder,
+      after: finder,
+    };
+    return applyEdits(text, editsFor(source, text, vault, target));
+  }
+
+  /** A wiki link to the note at `target`: by its name if that finds it. */
+  async linkTo(target: NotePath): Promise<string> {
+    const finder = new NoteFinder(new Set([...(await this.paths()), target]));
+    return `[[${wikiTarget("", target, target, finder)}]]`;
+  }
+
+  /** The notes of the vault, as the index knows them. */
+  private async paths(): Promise<NotePath[]> {
+    return [...(await (await this.host.index()).stamps()).keys()];
+  }
+
+  /** Writes the links of `plans`, each note where it is by now. */
+  private async write(
+    plans: readonly Plan[],
+    failed: readonly NotePath[],
+    newPath: (path: NotePath) => NotePath,
+  ): Promise<LinkUpdate> {
+    const update: LinkUpdate = { updated: [], failed: [...failed] };
+    for (const { path, text, edits } of plans) {
+      const target = newPath(path);
+      try {
+        await this.host.write(
+          target,
+          applyEdits(text, edits),
+          contentHash(text),
+        );
+        update.updated.push(target);
+      } catch {
+        update.failed.push(target);
+      }
+    }
+    return update;
+  }
+}
+
+/** The edits one note needs, found in `text`. */
+interface Plan {
+  path: NotePath;
+  text: string;
+  edits: Edit[];
 }
 
 interface MovedVault {
@@ -120,10 +216,17 @@ interface MovedVault {
   after: NoteFinder;
 }
 
-/** The changes the text of the note at `source` needs. */
-function editsFor(source: NotePath, text: string, vault: MovedVault): Edit[] {
+/**
+ * The changes the text of the note at `source` needs, written in the note
+ * at `newSource` from now on.
+ */
+function editsFor(
+  source: NotePath,
+  text: string,
+  vault: MovedVault,
+  newSource: NotePath = vault.newPath(source),
+): Edit[] {
   const ranges = linkTargets(text);
-  const newSource = vault.newPath(source);
   const edits = new Map<number, Edit>();
   for (const link of parseNote(source, text).links) {
     const range = ranges.get(link.start);

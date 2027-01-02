@@ -38,6 +38,18 @@ export const en = {
   "common.close": "Close",
   "common.closeEscape": "Close (Escape)",
   "common.dismiss": "Dismiss",
+  "composer.extract": "Move selection to a note",
+  "composer.extract.hint":
+    "A link takes its place. In a note that is there, the text goes to the end.",
+  "composer.extractFailed": "Could not move the text: {reason}",
+  "composer.extractTo": "Find or create a note for the text",
+  "composer.merge": "Merge into another note",
+  "composer.merge.hint":
+    "This note goes to the end of the other, the links to it follow, and it moves to the trash.",
+  "composer.mergeFailed": "Could not merge the notes: {reason}",
+  "composer.mergeInto": "Find the note to merge into",
+  "composer.nothingSelected": "Select the text to move first",
+  "composer.unsaved": "The note is not saved: nothing was merged",
   "conflict.changedHint":
     "The version you do not keep is lost. Until you decide, nothing is saved.",
   "conflict.changedText":

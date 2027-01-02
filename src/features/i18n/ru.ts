@@ -28,6 +28,18 @@ export const ru: Record<keyof typeof en, Message> = {
   "common.close": "Закрыть",
   "common.closeEscape": "Закрыть (Esc)",
   "common.dismiss": "Закрыть",
+  "composer.extract": "Вынести выделенное в заметку",
+  "composer.extract.hint":
+    "На его месте останется ссылка. В готовую заметку текст добавится в конец.",
+  "composer.extractFailed": "Не удалось вынести текст: {reason}",
+  "composer.extractTo": "Найти или создать заметку для текста",
+  "composer.merge": "Объединить с другой заметкой",
+  "composer.merge.hint":
+    "Эта заметка добавится в конец выбранной, ссылки на неё обновятся, а сама она переместится в корзину.",
+  "composer.mergeFailed": "Не удалось объединить заметки: {reason}",
+  "composer.mergeInto": "Найти заметку, с которой объединить",
+  "composer.nothingSelected": "Сначала выделите текст, который нужно вынести",
+  "composer.unsaved": "Заметка не сохранена, поэтому ничего не объединено",
   "conflict.changedHint":
     "Версия, которую вы не оставите, пропадёт. Пока вы не решите, ничего не сохраняется.",
   "conflict.changedText":

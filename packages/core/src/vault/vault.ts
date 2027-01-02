@@ -10,6 +10,7 @@ import { Search } from "../search/search";
 import { Tags } from "../tags/tags";
 import { Properties } from "../properties/properties";
 import { Attachments } from "./attachments";
+import { Composer } from "./composer";
 import { DailyNotes } from "./daily-notes";
 import { Templates } from "./templates";
 import type { Platform } from "../platform";
@@ -152,6 +153,8 @@ export class Vault {
   readonly dailyNotes: DailyNotes;
   /** Notes that others start from, in a folder of their own. */
   readonly templates: Templates;
+  /** Moves a part of a note to another, and merges two notes. */
+  readonly composer: Composer;
   readonly links: Links;
   readonly search: Search;
   readonly tags: Tags;
@@ -256,6 +259,11 @@ export class Vault {
     this.folders = new Folders(context, rewriter);
     this.attachments = new Attachments(context);
     this.templates = new Templates(context, this.notes);
+    this.composer = new Composer({
+      notes: this.notes,
+      links: rewriter,
+      write: rewrite,
+    });
     this.dailyNotes = new DailyNotes(context, this.notes, this.templates);
     const index = () =>
       this.store ??

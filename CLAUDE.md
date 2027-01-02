@@ -77,6 +77,7 @@ Three layers over shared helpers, each importing only from those below it (ESLin
 - Editor: CodeMirror 6 with live preview implemented as decorations (`features/editor/live-preview*.ts`); the document on disk is always plain Markdown. See the editor map below.
 - UI text is translated: add every string to both `features/i18n/en.ts` and `features/i18n/ru.ts`.
 - `src/dev/`: the dev tools, a dialog in dev builds only.
+- `features/composer/`: moving the selected text to another note and merging two notes (`use-note-composer.ts` over `vault.composer`), the note picked from a list as of the quick switcher (`use-note-picker.ts`).
 - `features/media/`: files that are not notes: `media-file.ts` (which are shown, and how), `FileView.tsx` (a tab: `PdfView`, `PlayerView`, or `ImageView` of `features/image/`), `pdf/` (`pdf-viewer.ts` over pdf.js, loaded on first use). The editor draws them for `![[file.pdf]]` in `live-preview/embed-file.ts`.
 - `features/sandbox/`: the sandbox, opened with `session.openSandbox()` from the blue card of the start screen (`StartScreen.tsx`) and the vault dialog; while it is open, a flask in the top row (`SandboxButton.tsx`) resets or leaves it, sample notes in `vault/en/` and `vault/ru/` (by the UI language), copied afresh into the app cache each time it opens. Keep both languages in step.
 

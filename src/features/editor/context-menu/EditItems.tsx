@@ -6,6 +6,7 @@ import {
   CopyIcon,
   CutIcon,
   EmojiIcon,
+  ExtractIcon,
   LinkIcon,
   PasteIcon,
   RedoIcon,
@@ -19,14 +20,18 @@ import type { EditorMenu } from "./use-editor-menu";
 /**
  * The items of the menu of a note that act on its text, as those of a
  * text field in other apps: undo and redo, cut, copy, paste, an emoji
- * (`EmojiPicker`), a link to a note or to the web, and select all.
+ * (`EmojiPicker`), a link to a note or to the web, moving the selected
+ * text to another note, and select all.
  */
 export function EditItems({
   menu,
   readOnly,
+  canExtract,
 }: {
   menu: EditorMenu;
   readOnly: boolean;
+  /** Whether the selected text can be moved to another note. */
+  canExtract: boolean;
 }) {
   const t = useT();
   const emojiShortcut = useShortcutLabel("emoji.open");
@@ -82,6 +87,13 @@ export function EditItems({
           {t("editor.addExternalLink")}
         </MenuItemBody>
       </MenuItem>
+      {canExtract && (
+        <MenuItem disabled={readOnly || !selected} onClick={menu.laterExtract}>
+          <MenuItemBody icon={ExtractIcon}>
+            {t("composer.extract")}
+          </MenuItemBody>
+        </MenuItem>
+      )}
       <MenuSeparator />
       <MenuItem onClick={menu.selectAll}>
         <MenuItemBody icon={SelectAllIcon} keys={keys("Mod+A")}>
